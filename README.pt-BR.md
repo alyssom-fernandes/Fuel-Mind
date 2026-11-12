@@ -28,6 +28,8 @@ original todo dia.
 
 Este README também está em [inglês](README.md).
 
+**Estudo de caso:** [como foi construído e por quê, com links para o código](https://alyssom-fernandes.github.io/portfolio/projetos/fuelmind/) no meu portfólio.
+
 ## Telas
 
 Capturadas da demonstração, com os dados fictícios dela.
