@@ -905,7 +905,6 @@ function renderGraficoPizzaDashboard(lancamentosMes) {
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (window._dashPizzaChart) { window._dashPizzaChart.destroy(); window._dashPizzaChart = null; }
-    const colors = getChartColors();
     // Cor fixa por combustível, a mesma de todas as telas (18/09/2026).
     const backgroundColors = dados.map(d => corDoCombustivel(d.nome));
 

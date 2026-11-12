@@ -1,4 +1,4 @@
-# Roda os testes a cada envio e em cada pull request. Os testes de unidade
+# Roda o lint (ESLint) e os testes a cada envio e em cada pull request. Os testes de unidade
 # não têm dependência a instalar: o `node --test` vem com o Node, e os
 # testes carregam os arquivos de src/ direto, como o navegador.
 #
@@ -19,6 +19,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      - run: npm ci
+      - name: ESLint
+        run: npm run lint
       - name: node --test
         run: node --test tests/*.test.js
 

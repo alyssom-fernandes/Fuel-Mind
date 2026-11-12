@@ -451,7 +451,7 @@ function fmLogNovo(acao, detalhe) {
 function fmLogLinha(log) {
     if (typeof log === "string") return `<li>${escapeHtml(log)}</li>`;
     if (!log || typeof log !== "object") return "";
-    let quando = "";
+    let quando;
     try { quando = new Date(log.ts).toLocaleString("pt-BR"); } catch (_) { quando = ""; }
     const quem = log.usuario && log.usuario !== "—" ? `, por ${escapeHtml(log.usuario)}` : "";
     const oQue = log.detalhe ? `: ${escapeHtml(log.detalhe)}` : "";

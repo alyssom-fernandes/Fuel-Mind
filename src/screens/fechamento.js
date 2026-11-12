@@ -79,7 +79,7 @@ function abrirFechamentoPDF() {
     }
 
     const alvo = document.getElementById("fechamentoEmpresasLista");
-    alvo.innerHTML = disponiveis.map((nome, i) => {
+    alvo.innerHTML = disponiveis.map((nome, _i) => {
         const e = mesInteiro.porEmpresa.find(x => x.nome === nome);
         return `<label class="fm-escolha">
             <input type="checkbox" class="fechamento-empresa" value="${escapeHtml(nome)}" checked>

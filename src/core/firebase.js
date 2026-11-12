@@ -22,8 +22,7 @@ import {
     signOut,
     onAuthStateChanged,
     updatePassword,
-    sendPasswordResetEmail,
-    deleteUser
+    sendPasswordResetEmail
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const firebaseConfig = {
@@ -70,7 +69,6 @@ const _docDados = (nome) => doc(firestore, "dados", nome);
 
 const DB_REF = _docDados(DOC_LEGADO);
 const USUARIOS_COL = collection(firestore, "usuarios");
-const USERNAMES_COL = collection(firestore, "usernames");
 
 /* ─── DADOS (Firestore) ─── */
 

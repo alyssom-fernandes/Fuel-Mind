@@ -568,7 +568,7 @@ async function fazerLogout() {
     _authJaProcessado = false;
     try {
         await window._firestore.authLogout();
-    } catch (e) {
+    } catch (_e) {
         /* O servidor não confirmou a saída. Recarregar aqui traria a pessoa
            de volta logada, porque a sessão do Firebase continua de pé. */
         _saindo = false;

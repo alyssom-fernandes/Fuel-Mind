@@ -1107,7 +1107,6 @@ async function salvarConjunto() {
         }
     }
 
-    const agora = new Date().toLocaleString('pt-BR');
     const fotoTrava = _travaFoto();
 
     if (_conjuntoEditandoId) {

@@ -1623,7 +1623,7 @@ function imprimirRelatorio() {
 }
 
 // ========== WHATSAPP ==========
-function compartilharWhatsApp(contexto) {
+function compartilharWhatsApp(_contexto) {
     const lista = dadosRelatorioValidos;
     if (!lista || lista.length === 0) { mostrarToast("Não há dados para compartilhar.", "aviso", 4000); return; }
     const totalGeral = lista.reduce((s, l) => s + (l.total || 0), 0);
@@ -1641,7 +1641,7 @@ function compartilharWhatsApp(contexto) {
 }
 
 // ========== E-MAIL ==========
-function compartilharEmail(contexto) {
+function compartilharEmail(_contexto) {
     const lista = dadosRelatorioValidos;
     if (!lista || lista.length === 0) { mostrarToast("Não há dados para compartilhar.", "aviso", 4000); return; }
     const totalGeral = lista.reduce((s, l) => s + (l.total || 0), 0);

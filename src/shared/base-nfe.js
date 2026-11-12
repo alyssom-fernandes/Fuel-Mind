@@ -38,7 +38,7 @@
    empresa; mora aqui porque a base usa a mesma regra. */
 function _nomeEmpresaComparavel(nome) {
     return normalizarTexto(nome || "")
-        .replace(/[.,/\-]/g, " ")
+        .replace(/[.,/-]/g, " ")
         .replace(/\b(ltda|me|epp|eireli|s a|sa|cia|companhia|comercio|com)\b/g, " ")
         .replace(/\s+/g, " ")
         .trim();

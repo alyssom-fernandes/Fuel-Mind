@@ -729,7 +729,7 @@ function renderAbaEvolucaoPrecos(dados) {
         });
     }
 
-    combustiveis.forEach((tipo, idx) => {
+    combustiveis.forEach((tipo, _idx) => {
         const dadosTipo = precosPorComb[tipo];
         // Preenche todos os meses, mesmo os que não têm dados (null)
         const valores = meses.map(mes => {

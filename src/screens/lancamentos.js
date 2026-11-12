@@ -378,7 +378,7 @@ function _perguntarBaseDaNFe(res) {
         const falhar = t => { erro.textContent = t; erro.style.display = "block"; };
         const confirmar = () => {
             const modo = [...radios].find(x => x.checked)?.value;
-            let escolhida = null;
+            let escolhida;
             if (modo === "existente") {
                 escolhida = (db.bases || []).find(b => String(b.id) === select.value) || null;
                 if (!escolhida) return falhar("Escolha a base na lista.");
@@ -1686,7 +1686,7 @@ async function descartarFormulario() {
  * @param {'relatorio'} [contexto='relatorio'] - Tela de origem (para rerenderizar após exclusão)
  * @returns {Promise<void>}
  */
-async function excluirLancamento(id, contexto = 'relatorio') {
+async function excluirLancamento(id, _contexto = 'relatorio') {
     const l = db.lancamentos.find(x => x.id === id);
     if (!l) return;
     if (barrarNotaDeMesFechado(l, "Excluir")) return;
@@ -1737,7 +1737,7 @@ async function excluirLancamento(id, contexto = 'relatorio') {
  * na linha. Uma área nova da aplicação para uma exceção rara transformaria
  * o acidente em lugar permanente.
  */
-async function restaurarLancamento(id, contexto = 'relatorio') {
+async function restaurarLancamento(id, _contexto = 'relatorio') {
     const l = db.lancamentos.find(x => x.id === id);
     if (!l || l.estado !== 'excluido') return;
     if (barrarNotaDeMesFechado(l, "Restaurar")) return;

@@ -108,7 +108,7 @@ function _normCol(str) {
     return String(str || "")
         .toLowerCase()
         .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-        .replace(/[^a-z0-9\s\/]/g, "")
+        .replace(/[^a-z0-9\s/]/g, "")
         .trim();
 }
 
@@ -122,7 +122,6 @@ function _detectarFormato(cabecalho) {
     const temNFE       = cols.some(c => c === "nfe" || c === "nf-e");
     const temEntrada   = cols.some(c => c.includes("entrada") || c.includes("saida") || c.includes("saída"));
     const temProduto   = cols.some(c => c === "produto" || c === "descricao" || c === "descricão");
-    const temValorNota = cols.some(c => c.includes("valor nota") || c.includes("vl nota") || c.includes("total nota"));
 
     if ((temNFE || temEntrada) && temProduto) return "porProduto";
 
@@ -477,7 +476,7 @@ function _converterWideParaPadrao(linhas, linhasRaw) {
         if (!val || String(val).trim() === "") return "";
         const v = String(val).trim().toLowerCase();
         // "28-jan-26" ou "1-fev-26"
-        const mPT = v.match(/^(\d{1,2})[-\/]([a-z]{3})[-\/](\d{2,4})$/);
+        const mPT = v.match(/^(\d{1,2})[-/]([a-z]{3})[-/](\d{2,4})$/);
         if (mPT) {
             const dia = mPT[1].padStart(2,"0");
             // Mês desconhecido é data inválida, e não janeiro.
@@ -1166,7 +1165,7 @@ function importacaoNormalizarData(valor) {
 
     // DD/MM/YYYY ou DD/MM/YY: formato brasileiro (prioridade), com hora opcional
     // Cobre: "28/01/2026", "28/01/26", "28-01-2026", "28/01/2026 00:00"
-    const matchBR = v.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?$/);
+    const matchBR = v.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?$/);
     if (matchBR) {
         let [, p1, p2, ano] = matchBR;
         let dia = parseInt(p1), mes = parseInt(p2);

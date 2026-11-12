@@ -652,7 +652,7 @@ function _valoresNasNotas(campo) {
 function corrigirCampoEmMassa(campo) {
     if (!exigirPapel("supremo", "Correção em massa")) return;
     campoCorrecaoAtual = campo;
-    let lista = [];
+    let lista;
     switch(campo) {
         case 'empresa':    lista = db.empresas.filter(e=>e.ativo!==false).map(e=>e.nome);     break;
         case 'motorista':  lista = db.motoristas.filter(m=>m.ativo!==false).map(m=>m.nome);   break;
