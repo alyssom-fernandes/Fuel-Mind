@@ -29,6 +29,8 @@ The interface, the code comments and the commit messages are in
 Brazilian Portuguese, since the people who use it are Brazilian. This
 README is also available in [Portuguese](README.pt-BR.md).
 
+**Case study:** [how it was built and why, with links to the code](https://alyssom-fernandes.github.io/portfolio/en/projetos/fuelmind/) on my portfolio.
+
 ## Screenshots
 
 Taken from the demo, with its fictional data.
