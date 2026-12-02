@@ -5,7 +5,7 @@
 =================================================*/
 
 // Instâncias globais dos gráficos
-let chartMensal, chartMotoristas, chartVeiculos, chartCombustivel, chartPizzaComb, chartPizzaMotor, chartEvolucaoPrecos;
+let chartMensal, chartMotoristas, chartVeiculos, chartCombustivel, chartPizzaComb, chartPizzaMotor, chartEvolucaoPrecos, chartDescarga;
 
 // Cache dos dados calculados
 let _dadosAnaliticoAtual = null;
@@ -24,6 +24,7 @@ function baixarGrafico(nomeGrafico) {
         pizzaCombustivel: () => chartPizzaComb,
         pizzaMotorista: () => chartPizzaMotor,
         evolucaoPrecos: () => chartEvolucaoPrecos,
+        descarga: () => chartDescarga,
     };
     const chart = charts[nomeGrafico]?.();
     if (!chart) { mostrarToast('Gráfico ainda não carregado.', 'aviso'); return; }
@@ -136,6 +137,7 @@ function carregarAnalitico() {
     renderAbaCombustivel(dados);
     renderAbaDistribuicao(dados);
     renderAbaEvolucaoPrecos(dados);
+    renderAbaDescarga();
 }
 
 function calcularDadosAnalitico(lancamentos, filtroCombustivel) {
@@ -272,6 +274,7 @@ function destruirGraficos() {
     if (chartPizzaComb) chartPizzaComb.destroy();
     if (chartPizzaMotor) chartPizzaMotor.destroy();
     if (chartEvolucaoPrecos) chartEvolucaoPrecos.destroy();
+    if (chartDescarga) chartDescarga.destroy();
 }
 
 /* ── ESTADO VAZIO DO GRÁFICO ─────────────────────────────────────────
@@ -818,6 +821,158 @@ function _alertaVariacaoPreco(custosMedias) {
 
 /** Mês no eixo dos gráficos; o mês em andamento ganha "*": a barra dele é
  *  menor só porque o mês ainda não acabou. */
+/* ── ENTRADAS PELA DESCARGA (02/12/2026, pedido do dono) ─────────────
+   Quanto entrou de cada combustível pela DATA DA DESCARGA. O resto do
+   Analítico é pela emissão (gasto e preço); esta aba tem período próprio
+   e não mexe nos outros números. Volume pelo critério único
+   (`_litrosItem`: descarregado quando houver); "Litros da nota" é a carga
+   faturada, para a diferença ficar à vista. */
+function filtroRapidoDescarga(periodo) {
+    const hoje = new Date();
+    let inicio, fim = _isoLocal(hoje);
+    if (periodo === 'mes') {
+        inicio = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-01`;
+    } else if (periodo === 'mes_anterior') {
+        inicio = _isoLocal(new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1));
+        fim    = _isoLocal(new Date(hoje.getFullYear(), hoje.getMonth(), 0));
+    } else if (periodo === 'ano') {
+        inicio = `${hoje.getFullYear()}-01-01`;
+    } else return;
+    document.getElementById("analiticoDescargaInicio").value = inicio;
+    document.getElementById("analiticoDescargaFim").value = fim;
+    renderAbaDescarga();
+}
+
+function _calcularEntradasDescarga(inicio, fim, filtroCombustivel) {
+    const porComb = {}, porMes = {};
+    let totalLitros = 0, totalLitrosNota = 0, totalValor = 0, numNotas = 0;
+    db.lancamentos.forEach(l => {
+        if (!lancamentoAtivo(l)) return;
+        if (empresaFiltroGlobal && l.empresa !== empresaFiltroGlobal) return;
+        const data = dataDescargaDe(l);
+        if (!data) return;
+        if (inicio && data < inicio) return;
+        if (fim    && data > fim)    return;
+        const itens = (l.itens || []).filter(i => !filtroCombustivel || i.tipo === filtroCombustivel);
+        if (!itens.length) return;
+        numNotas++;
+        const mes = data.slice(0, 7);
+        const tiposDaNota = new Set();
+        itens.forEach(item => {
+            const tipo = item.tipo || "Desconhecido";
+            const litros = _litrosItem(item);
+            const litrosNota = item.qtd || 0;
+            const valor = item.total || 0;
+            if (!porComb[tipo]) porComb[tipo] = { nome: tipo, notas: 0, litros: 0, litrosNota: 0, valor: 0 };
+            if (!tiposDaNota.has(tipo)) { porComb[tipo].notas++; tiposDaNota.add(tipo); }
+            porComb[tipo].litros     += litros;
+            porComb[tipo].litrosNota += litrosNota;
+            porComb[tipo].valor      += valor;
+            if (!porMes[mes]) porMes[mes] = {};
+            porMes[mes][tipo] = (porMes[mes][tipo] || 0) + litros;
+            totalLitros += litros; totalLitrosNota += litrosNota; totalValor += valor;
+        });
+    });
+    return {
+        porCombustivel: Object.values(porComb).sort((a, b) => b.litros - a.litros),
+        porMes, meses: Object.keys(porMes).sort(),
+        totalLitros, totalLitrosNota, totalValor, numNotas
+    };
+}
+
+function _fmtDiferencaL(v) {
+    const r = Math.round(v);
+    if (r === 0) return "0 L";
+    return (r > 0 ? "+" : "") + fmtL(r);
+}
+
+function renderAbaDescarga() {
+    const tbody = document.getElementById("tabelaDescargaCombustivel");
+    if (!tbody) return;
+    const inicio = document.getElementById("analiticoDescargaInicio").value;
+    const fim    = document.getElementById("analiticoDescargaFim").value;
+    const combustivel = document.getElementById("analiticoCombustivel")?.value || "";
+    const d = _calcularEntradasDescarga(inicio, fim, combustivel);
+
+    const label = document.getElementById("descargaPeriodoLabel");
+    if (label) {
+        const periodo = !inicio && !fim ? "<strong>todo o histórico</strong>"
+            : `descarga ${inicio ? "de " + formatarData(inicio) : ""} ${fim ? "até " + formatarData(fim) : ""}`.replace(/\s+/g, " ").trim();
+        label.innerHTML = `<p class="dica mb-3">Exibindo ${periodo}${combustivel ? ", só " + escapeHtml(combustivel) : ""}: ${d.numNotas} nota(s), ${fmtL(d.totalLitros)} descarregados.</p>`;
+    }
+
+    const cabeca = document.getElementById("cabecaDescargaMensal");
+    const corpoMes = document.getElementById("tabelaDescargaMensal");
+    if (!d.porCombustivel.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="td-vazio">Nenhuma descarga no período.</td></tr>`;
+        if (cabeca) cabeca.innerHTML = "";
+        if (corpoMes) corpoMes.innerHTML = "";
+        _graficoVazio("graficoDescarga", "Nenhuma descarga no período.");
+        return;
+    }
+
+    tbody.innerHTML = d.porCombustivel.map(c => `<tr>
+            <td>${escapeHtml(c.nome)}</td><td>${c.notas}</td><td>${fmtL(c.litros)}</td>
+            <td>${fmtL(c.litrosNota)}</td><td>${_fmtDiferencaL(c.litros - c.litrosNota)}</td><td>${fmtR(c.valor)}</td>
+        </tr>`).join("") + `<tr class="linha-total">
+            <td><strong>Total</strong></td><td><strong>${d.numNotas}</strong></td><td><strong>${fmtL(d.totalLitros)}</strong></td>
+            <td><strong>${fmtL(d.totalLitrosNota)}</strong></td><td><strong>${_fmtDiferencaL(d.totalLitros - d.totalLitrosNota)}</strong></td><td><strong>${fmtR(d.totalValor)}</strong></td>
+        </tr>`;
+
+    // Tabela mês a mês: uma coluna por combustível, mais o total.
+    const tipos = d.porCombustivel.map(c => c.nome);
+    if (cabeca) cabeca.innerHTML = `<tr><th>Mês da descarga</th>${tipos.map(t => `<th>${escapeHtml(t)}</th>`).join("")}<th>Total</th></tr>`;
+    if (corpoMes) corpoMes.innerHTML = d.meses.map(mes => {
+        const linha = d.porMes[mes];
+        const total = tipos.reduce((s, t) => s + (linha[t] || 0), 0);
+        return `<tr><td>${nomeMes(mes)}</td>${tipos.map(t => `<td>${fmtL(linha[t] || 0)}</td>`).join("")}<td><strong>${fmtL(total)}</strong></td></tr>`;
+    }).join("");
+
+    // Aba escondida: o Chart.js desenharia com largura zero. O trocarAba
+    // chama de novo quando ela aparece.
+    const aba = document.getElementById("aba-descarga");
+    if (aba && aba.style.display === "none") return;
+    const canvas = _graficoPronto("graficoDescarga");
+    if (!canvas) return;
+    if (chartDescarga) chartDescarga.destroy();
+    const colors = getChartColors();
+    chartDescarga = new Chart(canvas.getContext("2d"), {
+        type: 'bar',
+        data: {
+            labels: d.meses.map(m => _rotuloMesGrafico(m)),
+            datasets: tipos.map(t => ({
+                label: t,
+                data: d.meses.map(m => d.porMes[m][t] || 0),
+                backgroundColor: corDoCombustivel(t) + 'cc',
+                borderColor: corDoCombustivel(t),
+                borderWidth: 1
+            }))
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: true, labels: { color: colors.text } },
+                tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${formatarTooltipValor(ctx.raw, 'L')}` } }
+            },
+            scales: {
+                x: { stacked: true, ticks: { color: colors.text, maxRotation: 45, minRotation: 0 } },
+                y: { stacked: true, ticks: { callback: (val) => fmtEixoL(val), color: colors.text }, grid: { color: colors.grid } }
+            }
+        }
+    });
+    // Clique: Histórico filtrado pela DESCARGA naquele mês (dentro do período).
+    _ligarCliqueGrafico(chartDescarga, d.meses, mes => {
+        const p = _mesParaPeriodo(mes);
+        return {
+            descargaInicio: inicio && inicio > p.inicio ? inicio : p.inicio,
+            descargaFim:    fim && fim < p.fim ? fim : p.fim,
+            combustivel
+        };
+    });
+}
+
+
 function _rotuloMesGrafico(mes) {
     return mes === _hojeISO().slice(0, 7) ? nomeMes(mes) + "*" : nomeMes(mes);
 }
@@ -844,6 +999,7 @@ function trocarAba(nomeAba, botao) {
             if (nomeAba === "combustivel") renderAbaCombustivel(_dadosAnaliticoAtual);
             if (nomeAba === "distribuicao") renderAbaDistribuicao(_dadosAnaliticoAtual);
             if (nomeAba === "evolucaoPrecos") renderAbaEvolucaoPrecos(_dadosAnaliticoAtual);
+            if (nomeAba === "descarga") renderAbaDescarga();
         });
     }
 }
