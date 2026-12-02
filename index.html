@@ -599,8 +599,17 @@
          período rápido e Valor/Litros embaixo, dentro da mesma caixa. -->
     <div class="barra-filtros">
       <div class="barra-filtros-campos">
-        <div class="campo"><label for="analiticoInicio" title="O Analítico é pela data de emissão da nota: gasto e preço são da compra naquela data.">Emissão de</label><input type="date" id="analiticoInicio"></div>
-        <div class="campo"><label for="analiticoFim" title="O Analítico é pela data de emissão da nota: gasto e preço são da compra naquela data.">Emissão até</label><input type="date" id="analiticoFim"></div>
+        <!-- Emissão ou descarga (02/12/2026, pedido do dono): o mesmo par de
+             datas filtra e agrupa os meses pela data escolhida aqui, em todas
+             as abas. Padrão: emissão, a decisão da rodada 11. -->
+        <div class="campo"><span class="campo-rotulo" id="rotuloAnaliticoBase">Filtrar pela data de</span>
+          <div class="segmentado" role="group" aria-labelledby="rotuloAnaliticoBase">
+            <button class="btn-metrica ativo" id="btnAnaliticoEmissao" aria-pressed="true" onclick="analiticoBaseData('emissao')">Emissão</button>
+            <button class="btn-metrica" id="btnAnaliticoDescarga" aria-pressed="false" onclick="analiticoBaseData('descarga')">Descarga</button>
+          </div>
+        </div>
+        <div class="campo"><label for="analiticoInicio" id="rotuloAnaliticoInicio" title="O Analítico é pela data de emissão da nota: gasto e preço são da compra naquela data.">Emissão de</label><input type="date" id="analiticoInicio"></div>
+        <div class="campo"><label for="analiticoFim" id="rotuloAnaliticoFim" title="O Analítico é pela data de emissão da nota: gasto e preço são da compra naquela data.">Emissão até</label><input type="date" id="analiticoFim"></div>
         <div class="campo"><label for="analiticoCombustivel">Combustível</label><select id="analiticoCombustivel"><option value="">Todos</option></select></div>
         <button class="btn-primario barra-filtros-aplicar" onclick="recalcularTela('analitico', carregarAnalitico)">Atualizar</button>
       </div>
@@ -632,13 +641,12 @@
       <button class="aba-btn" data-aba="motoristas" data-papel="admin" onclick="trocarAba('motoristas', this)">Por motorista</button>
       <button class="aba-btn" data-aba="veiculos" data-papel="admin" onclick="trocarAba('veiculos', this)">Por veículo</button>
       <button class="aba-btn" data-aba="combustivel" onclick="trocarAba('combustivel', this)">Por combustível</button>
-      <button class="aba-btn" data-aba="descarga" onclick="trocarAba('descarga', this)">Entradas pela descarga</button>
       <button class="aba-btn" data-aba="distribuicao" onclick="trocarAba('distribuicao', this)">Distribuição</button>
       <button class="aba-btn" data-aba="evolucaoPrecos" onclick="trocarAba('evolucaoPrecos', this)">Preços</button>
     </div>
     <div id="aba-mensal" class="aba-conteudo">
       <h3>Resumo mensal</h3>
-      <p class="dica">Total gasto e litros por mês, pela data de emissão. O preço médio divide o gasto pelos litros <strong>faturados</strong> nas notas.</p>
+      <p class="dica">Total gasto e litros por mês, pela data de <span class="analitico-base-txt">emissão</span>. O preço médio divide o gasto pelos litros <strong>faturados</strong> nas notas.</p>
       <div class="grafico-wrapper"><canvas id="graficoMensal" height="280"></canvas></div>
       <p class="dica dica--pequena dica--legenda">* O mês em andamento vai só até hoje.</p>
       <div class="acoes-grafico"><button class="btn-secundario" onclick="baixarGrafico('mensal')">
@@ -670,39 +678,8 @@
       </button></div>
       <div class="tabela-container mt-4"><table class="tabela-numeros"><thead><tr><th>Combustível</th><th>Notas</th><th>Litros</th><th>Gasto</th><th>Preço médio/L</th><th>Mín / máx (R$/L)</th></tr></thead><tbody id="tabelaCombustivel"></tbody></table></div>
     </div>
-    <!-- Entradas pela DESCARGA (02/12/2026, pedido do dono): quanto entrou de
-         cada combustível pela data em que descarregou, não pela emissão.
-         Tem período próprio: as outras abas seguem pela emissão. -->
-    <div id="aba-descarga" class="aba-conteudo" style="display:none">
-      <h3>Entradas pela data de descarga</h3>
-      <p class="dica">Quanto entrou de cada combustível pela <strong>data da descarga</strong>. Este período vale só para esta aba; as outras seguem pela emissão. Os litros são os descarregados (ou os da nota, quando a descarga não tem quantidade). A empresa e o combustível escolhidos acima também valem aqui.</p>
-      <div class="barra-filtros">
-        <div class="barra-filtros-campos">
-          <div class="campo"><label for="analiticoDescargaInicio">Descarga de</label><input type="date" id="analiticoDescargaInicio"></div>
-          <div class="campo"><label for="analiticoDescargaFim">Descarga até</label><input type="date" id="analiticoDescargaFim"></div>
-          <button class="btn-primario barra-filtros-aplicar" onclick="renderAbaDescarga()">Atualizar</button>
-        </div>
-        <div class="barra-filtros-rodape">
-          <div class="barra-filtros-grupo">
-            <span class="filtros-rapidos-sep">Período rápido:</span>
-            <button class="btn-filtro-rapido" onclick="filtroRapidoDescarga('mes')">Este mês</button>
-            <button class="btn-filtro-rapido" onclick="filtroRapidoDescarga('mes_anterior')">Mês anterior</button>
-            <button class="btn-filtro-rapido" onclick="filtroRapidoDescarga('ano')">Este ano</button>
-          </div>
-        </div>
-      </div>
-      <div id="descargaPeriodoLabel"></div>
-      <div class="tabela-container mt-4"><table class="tabela-numeros"><thead><tr><th>Combustível</th><th>Notas</th><th>Litros descarregados</th><th>Litros da nota</th><th>Diferença</th><th>Valor das notas</th></tr></thead><tbody id="tabelaDescargaCombustivel"></tbody></table></div>
-      <h4 class="mt-5">Mês a mês, pela descarga <small class="titulo-nota">· litros descarregados</small></h4>
-      <div class="grafico-wrapper"><canvas id="graficoDescarga" height="280"></canvas></div>
-      <p class="dica dica--pequena dica--legenda">* O mês em andamento vai só até hoje.</p>
-      <div class="acoes-grafico"><button class="btn-secundario" onclick="baixarGrafico('descarga')">
-        <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icone-btn"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Baixar PNG
-      </button></div>
-      <div class="tabela-container mt-4"><table class="tabela-numeros"><thead id="cabecaDescargaMensal"></thead><tbody id="tabelaDescargaMensal"></tbody></table></div>
-    </div>
     <div id="aba-distribuicao" class="aba-conteudo" style="display:none">
-      <h3>Distribuição <small class="titulo-nota">· no período, pela data de emissão</small></h3>
+      <h3>Distribuição <small class="titulo-nota">· no período, pela data de <span class="analitico-base-txt">emissão</span></small></h3>
       <!-- Anel com a lista de valores ao lado, como no Dashboard. -->
       <h4 class="mt-4">Por combustível</h4>
       <div class="distribuicao-cartao">

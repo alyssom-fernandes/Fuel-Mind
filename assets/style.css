@@ -651,7 +651,7 @@ body {
 .form-linha input { flex: 1; min-width: 200px; }
 .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
 .campo { display: flex; flex-direction: column; gap: 6px; }
-.campo label { font-size: 0.86rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.09em; }
+.campo label, .campo .campo-rotulo { font-size: 0.86rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.09em; }
 /* Marcador de campo obrigatório: asterisco sutil na cor de perigo */
 .campo-obrigatorio {
     color: var(--danger);
@@ -1496,7 +1496,7 @@ textarea:focus-visible, a:focus-visible, [tabindex]:not([tabindex="-1"]):focus-v
 
 .sidebar-item         { color: rgba(255,255,255,0.68); }
 .sidebar-item:hover   { background: rgba(255,255,255,0.09); color: rgba(255,255,255,0.93); }
-.campo label          { color: var(--text-muted); font-size: 0.86rem; }
+.campo label, .campo .campo-rotulo { color: var(--text-muted); font-size: 0.86rem; }
 
 /* =====================================================
    EMPRESA ATIVA: Badge no header
