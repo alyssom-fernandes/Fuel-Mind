@@ -3306,6 +3306,11 @@ tr.linha-total { font-weight: 700; border-top: 2px solid var(--border); }
 }
 .segmentado button:hover { color: var(--text); }
 .segmentado button.ativo { background: var(--primary); color: #fff; }
+/* Dentro de um .campo (coluna flex) o segmentado esticava até a largura do
+   campo, e numa tela estreita virava uma faixa com os botões num canto
+   (02/12/2026, Analítico). Fica do tamanho dos botões. */
+.campo > .segmentado { align-self: flex-start; }
+.barra-filtros-campos .campo--seletor { flex: 0 0 auto; }
 
 /* O número do cartão cabe numa linha: a fonte acompanha a largura do cartão */
 .kpi-card { container-type: inline-size; }
